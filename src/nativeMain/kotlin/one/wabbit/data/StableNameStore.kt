@@ -1,5 +1,6 @@
 package one.wabbit.data
 
+import one.wabbit.noglobals.RequiresGlobalState
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
@@ -8,10 +9,13 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
 internal actual object StableNameStore {
     private data class Entry(val token: StableName.Token, val referent: PlatformWeakReference<Any>)
 
+    @RequiresGlobalState
     private val nextId = AtomicLong(1L)
+    @RequiresGlobalState
     private val buckets = AtomicReference<Map<Int, List<Entry>>>(emptyMap())
     private val nullToken = StableName.Token(0)
 
+    @RequiresGlobalState
     actual fun of(value: Any?): StableName.Token {
         if (value == null) return nullToken
         val hash = platformIdentityHashCode(value)
@@ -46,6 +50,7 @@ internal actual object StableNameStore {
         }
     }
 
+    @RequiresGlobalState
     actual fun sweep() {
         while (true) {
             val snapshot = buckets.load()
@@ -56,6 +61,7 @@ internal actual object StableNameStore {
         }
     }
 
+    @RequiresGlobalState
     private fun Map<Int, List<Entry>>.withBucket(hash: Int, bucket: List<Entry>): Map<Int, List<Entry>> {
         val next = toMutableMap()
         if (bucket.isEmpty()) {
@@ -66,6 +72,7 @@ internal actual object StableNameStore {
         return next
     }
 
+    @RequiresGlobalState
     private fun Map<Int, List<Entry>>.swept(): Map<Int, List<Entry>> {
         var changed = false
         val next = mutableMapOf<Int, List<Entry>>()

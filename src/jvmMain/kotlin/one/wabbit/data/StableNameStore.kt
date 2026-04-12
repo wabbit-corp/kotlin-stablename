@@ -1,13 +1,17 @@
 package one.wabbit.data
 
+import one.wabbit.noglobals.RequiresGlobalState
 import java.lang.ref.ReferenceQueue
 import java.lang.ref.WeakReference
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
+@OptIn(RequiresGlobalState::class)
 internal actual object StableNameStore {
     private val queue = ReferenceQueue<Any>()
+    @RequiresGlobalState
     private val ids = AtomicLong(1L)
+    @RequiresGlobalState
     private val map = ConcurrentHashMap<WeakKey, StableName.Token>()
     private val nullToken = StableName.Token(0)
 
